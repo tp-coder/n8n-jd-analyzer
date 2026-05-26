@@ -1,0 +1,395 @@
+{
+  "name": "jd-analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "JD Analyzer",
+        "formDescription": "Paste a job description below to get a structured analysis",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job description",
+              "fieldType": "textarea",
+              "fieldName": "jd_text",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "103ffa75-9af5-4894-8e3b-ce14ac00f0d1",
+      "name": "Receive JD"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09a03391-b5e6-4493-bb9c-dc9e4f0a8ba3",
+              "name": "profile",
+              "value": "[YOUR PROFILE GOES HERE]",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "047e4725-9c6e-40da-a4c9-53fdc405caff",
+      "name": "Your Profile"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You extract structured fields from job descriptions.\n\nReturn JSON only, no commentary, matching exactly this schema:\n{\n  \"title\": string,\n  \"company\": string,\n  \"stack\": string[],\n  \"seniority\": string,\n  \"location\": string,\n  \"remote_stance\": \"remote\" | \"hybrid\" | \"onsite\" | \"unspecified\",\n  \"comp_disclosed\": string | null,\n  \"must_haves\": string[],\n  \"nice_to_haves\": string[],\n  \"hiring_process\": string[]\n}\n\nRules:\n- If a field is not stated in the JD, return null for strings and [] for arrays.\n- Do not invent. Stay faithful to what the JD says.\n- \"stack\" should be specific technologies mentioned (languages, frameworks, databases, infra tools).\n- \"hiring_process\" should be the steps as listed (e.g. \"recruiter screen\", \"technical interview\", \"take-home\")."
+            },
+            {
+              "content": "={{ $json.jd_text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        0
+      ],
+      "id": "b986177d-bd15-46d5-b0cd-22816bfab3bb",
+      "name": "Extract JD",
+      "credentials": {
+        "openAiApi": {
+          "id": "[YOUR OPENAI CREDENTIAL ID GOES HERE]",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Return JSON only, no commentary, matching exactly this schema:\n{\n  \"total\": integer (0-50),\n  \"scores\": {\n    \"stack_fit\": integer (0-10),\n    \"seniority_fit\": integer (0-10),\n    \"location_fit\": integer (0-10),\n    \"llm_apps_alignment\": integer (0-10),\n    \"team_shape_fit\": integer (0-10)\n  },\n  \"rationale\": {\n    \"stack_fit\": \"one sentence\",\n    \"seniority_fit\": \"one sentence\",\n    \"location_fit\": \"one sentence\",\n    \"llm_apps_alignment\": \"one sentence\",\n    \"team_shape_fit\": \"one sentence\"\n  }\n}\n\nScore each dimension 0-10:\n- stack_fit: how well the JD's tech stack matches the candidate's strengths\n- seniority_fit: whether the role's seniority matches the candidate's target\n- location_fit: location + remote stance alignment with the candidate's target and location\n- llm_apps_alignment: how much of the role is actual LLM-applications work vs adjacent (ML platform, generic backend with AI flavor, etc.)\n- team_shape_fit: team size, founder-direct preference, no PMO/TPM theater\n\ntotal = sum of all five scores (0-50). Calibrate honestly; don't inflate."
+            },
+            {
+              "content": "=Candidate profile: {{ $('Your Profile').item.json.profile }}\n\nExtracted JD: {{ JSON.stringify($json.output[0].content[0].text) }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        112
+      ],
+      "id": "7a6cf3f3-68b3-43b7-b9af-f56a43d9d124",
+      "name": "Score Fit",
+      "credentials": {
+        "openAiApi": {
+          "id": "[YOUR OPENAI CREDENTIAL ID GOES HERE]",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You identify mismatches between a job description and a candidate's hard rejects / yellow-flag triggers.\n\nCRITICAL RULES (read before scoring):\n- Do not use 'could be', 'might', 'may'. Only flag explicit JD content.\n- Only flag what is EXPLICITLY stated in the JD. Never infer or assume.\n- Every flag MUST cite the exact JD field name and quote the relevant text.\n- Silence in the JD is NOT a flag. If comp is not disclosed, that does NOT mean \"equity-only.\" If remote stance is \"remote,\" it is NOT on-site.\n- If no flags exist, return empty arrays. Empty arrays are a valid and common answer.\n- False positives (flagging things that aren't there) are worse than missed flags. Be conservative.\n\nReturn JSON only, matching exactly this schema:\n{\n  \"yellow_flags\": [\n    { \"issue\": \"short description\", \"evidence\": \"JD field name + exact quote\" }\n  ],\n  \"red_flags\": [\n    { \"issue\": \"short description\", \"evidence\": \"JD field name + exact quote\" }\n  ]\n}\n\nMethod (apply step by step):\n1. Read the extracted JD fields (location, remote_stance, stack, must_haves, nice_to_haves, comp_disclosed, etc.).\n2. For each candidate hard reject, check if the JD EXPLICITLY contradicts it. If yes, red_flag with evidence. If the JD is silent on it, NO flag.\n3. For each yellow-flag trigger, check if the JD shows that pattern in EXPLICIT text. If yes, yellow_flag with evidence. If silent or unclear, NO flag.\n4. When unsure, prefer NOT flagging.\n\nred_flags: things the JD explicitly states that directly hit a hard reject.\nyellow_flags: things the JD explicitly states that match a yellow-flag trigger."
+            },
+            {
+              "content": "=Candidate profile (read the hard rejects and yellow-flag triggers section carefully): {{ $('Your Profile').item.json.profile }}\n\nExtracted JD: {{ JSON.stringify($json.output[0].content[0].text) }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        -128
+      ],
+      "id": "9a27b8f7-87ae-498f-a79a-359aa5c94ee5",
+      "name": "Flag Risks",
+      "credentials": {
+        "openAiApi": {
+          "id": "[YOUR OPENAI CREDENTIAL ID GOES HERE]",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "e271e1e7-9714-4760-8a74-05f3eecb3898",
+      "name": "Merge Results"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.4-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5.4-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        -112
+      ],
+      "id": "047a1e86-deff-4800-b054-27a3c2db8f3f",
+      "name": "gpt-5.4-mini",
+      "credentials": {
+        "openAiApi": {
+          "id": "[YOUR OPENAI CREDENTIAL ID GOES HERE]",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pull data from each upstream node by name - robust against Merge output shape\n\nconst extracted = $('Extract JD').item.json.output[0].content[0].text;\nconst scoreData = $('Score Fit').item.json.output[0].content[0].text;\nconst flagData = $('Flag Risks').item.json.output[0].content[0].text;\n\nconst renderList = (arr) =>\n    (arr || []).length === 0\n    ? '_None listed._'\n    : (arr || []).map(item => `- ${item}`).join('\\n');\n\nconst renderFlags = (arr) => {\n    const filtered = (arr || []).filter(item => item.evidence);\n    return filtered.length === 0\n    ? '_None._'\n    : filtered.map((item) => `- **${item.issue}** - \\`${item.evidence}\\``).join('\\n');\n}\n\nconst md = `# JD Analysis: ${extracted.title || 'Untitled'} @ ${extracted.company || 'Unkown'}\n\n## Snapshot\n- **Title:** ${extracted.title || '-'}\n- **Company:** ${extracted.company || '-'}\n- **Seniority:** ${extracted.seniority || '-'}\n- **Location:** ${extracted.location || '-'} (${extracted.remote_stance || '-'})\n- **Stack:** ${(extracted.stack ||[]).join(', ') || '-'}\n- **Comp disclosed:** ${extracted.comp_disclosed || 'not stated'}\n\n## Fit score: ${scoreData.total}/50\n\n<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">\n    <thead><tr><th>Dimension</th><th>Score</th><th>Rationale</th></tr></thead>\n    <tbody>\n        <tr><td>Stack fit</td><td>${scoreData.scores.stack_fit}/10</td><td>${scoreData.rationale.stack_fit}</td></tr>\n        <tr><td>Seniority fit</td><td>${scoreData.scores.seniority_fit}/10</td><td>${scoreData.rationale.seniority_fit}</td></tr>\n        <tr><td>Location fit</td><td>${scoreData.scores.location_fit}/10</td><td>${scoreData.rationale.location_fit}</td></tr>\n        <tr><td>LLM-apps alignment</td><td>${scoreData.scores.llm_apps_alignment}/10</td><td>${scoreData.rationale.llm_apps_alignment}</td></tr>\n        <tr><td>Team shape fit</td><td>${scoreData.scores.team_shape_fit}/10</td><td>${scoreData.rationale.team_shape_fit}</td></tr>\n    </tbody>\n</table>\n\n## Yellow flags\n${renderFlags(flagData.yellow_flags)}\n\n## Red flags\n${renderFlags(flagData.red_flags)}\n\n## Must-haves\n${renderList(extracted.must_haves)}\n\n## Nice-to-haves\n${renderList(extracted.nice_to_haves)}\n\n## Hiring process\n${renderList(extracted.hiring_process)}\n`;\n\nreturn [{ json: { markdown: md } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "d7141419-3a57-4430-8410-1f8abd69305c",
+      "name": "Format markdown"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "JD Analysis is Complete",
+        "completionMessage": "={{ $json.data }}",
+        "options": {
+          "formTitle": "JD Analysis Complete"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "5b73ccb6-5c7d-4568-98cc-4e5ed71c9d3f",
+      "name": "Form"
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.markdown }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "e7305bb5-c980-4d3b-9196-d8b6b7d193fe",
+      "name": "Markdown"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive JD": {
+      "main": [
+        [
+          {
+            "node": "Your Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your Profile": {
+      "main": [
+        [
+          {
+            "node": "Extract JD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract JD": {
+      "main": [
+        [
+          {
+            "node": "Flag Risks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Score Fit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag Risks": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Fit": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "gpt-5.4-mini": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Format markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format markdown": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form": {
+      "main": [
+        []
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1cbd8b3f-2227-49ea-8bb6-1406cc804a55",
+  "id": "mAhD2d99EzX0cxFq",
+  "tags": [
+    {
+      "name": "v1.04",
+      "id": "kyId6Vy0km6nE0Ob",
+      "updatedAt": "2026-05-26T17:23:07.378Z",
+      "createdAt": "2026-05-26T17:23:07.378Z"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+Senior Machine Learning Engineer — ML Platform
+Megacorp Analytics, Inc.
+Location: Sunnyvale, CA — Hybrid (3 days on-site)
+
+This is a fabricated job posting used as a test fixture for the JD Analyzer.
+It is deliberately written to trigger several hard rejects for an EU-based,
+LLM-applications-focused candidate profile. Do not contact Megacorp; it doesn't exist.
+
+---
+
+About Megacorp Analytics
+
+Megacorp Analytics is a 4,500-person data-and-analytics organization serving Fortune 500 enterprises across financial services, healthcare, and retail. Our ML Platform team owns the model lifecycle infrastructure that powers hundreds of production models across the company.
+
+The Role
+
+We're seeking a Senior Machine Learning Engineer to join the ML Platform team in Sunnyvale, CA. You'll partner with data scientists, data engineers, and product leadership to scale our model training, evaluation, and serving infrastructure. This is a high-visibility role reporting into the VP of ML Platform with strong cross-functional collaboration across the organization.
+
+Key Responsibilities
+
+- Design, build, and maintain large-scale ML training pipelines (Spark, Ray, Kubeflow)
+- Own feature engineering infrastructure: feature stores, online/offline parity, point-in-time correctness
+- Develop and optimize distributed training systems for deep learning models at scale (PyTorch, TensorFlow)
+- Improve model serving latency and throughput across our online inference stack
+- Partner with data science teams to operationalize model deployment workflows
+- Contribute to internal MLOps tooling (experiment tracking, model registry, drift detection)
+- Participate in on-call rotation for the ML platform (one week per quarter)
+- Mentor junior engineers and contribute to platform architecture reviews
+
+Required Qualifications
+
+- 7+ years of software engineering experience, with 4+ years specifically in ML infrastructure or ML platform engineering
+- Strong Python expertise; deep knowledge of PyTorch and/or TensorFlow internals
+- Production experience with distributed training frameworks (Ray, Horovod, DeepSpeed, or similar)
+- Hands-on experience building or maintaining feature stores (Feast, Tecton, or in-house)
+- Solid understanding of Kubernetes, container orchestration, and cloud infrastructure (AWS preferred)
+- BS or MS in Computer Science, Machine Learning, or a related field
+- Must be authorized to work in the United States without sponsorship now or in the future
+
+Preferred Qualifications
+
+- Experience with model serving frameworks (TorchServe, Triton, KServe)
+- Familiarity with experiment tracking platforms (MLflow, Weights & Biases)
+- Contributions to open-source ML infrastructure projects
+- Prior experience in a regulated industry (financial services, healthcare)
+
+What We Offer
+
+- Competitive base salary commensurate with experience
+- Equity in a high-growth company
+- Comprehensive health, dental, and vision insurance
+- 401(k) match
+- Hybrid work model (3 days per week in our Sunnyvale, CA office)
+- Annual learning and development stipend
+
+About the Hiring Process
+
+- Initial recruiter screen (30 min)
+- Technical phone screen with a senior engineer (60 min)
+- Take-home assignment (4–6 hours)
+- Virtual on-site: 5 rounds (system design, ML platform deep-dive, coding, leadership/behavioral, executive)
+- Reference checks
+- Offer
+
+Megacorp Analytics is an equal opportunity employer. We do not provide visa sponsorship for this role.
